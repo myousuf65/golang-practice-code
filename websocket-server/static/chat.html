@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <meta charset="UTF-8">
+        <title>Title</title>
+</head>
+<body>
+
+<h1>chat page</h1>
+<p id="username"></p>
+<button id="sendmessage">send message</button>
+<input placeholder="type some message here" id="message">
+<div id="chat">
+</div>
+
+</body>
+
+<script>
+    const username = new URL(window.location.href).searchParams.get("username")
+    document.querySelector("#username").textContent = "you are " + username
+    let message = document.querySelector("#message")
+    let sendmessage = document.querySelector("#sendmessage")
+    let chat = document.querySelector("#chat")
+
+
+
+    let socket = new WebSocket(`ws://localhost:8080/ws?username=${username}`)
+
+    sendmessage.addEventListener("click", (e)=>{
+        if (socket.readyState == WebSocket.OPEN) {
+            let payload = JSON.stringify({
+                "username" : username,
+                "message" : message.value
+            })
+            socket.send(payload)
+        }
+
+    })
+    socket.addEventListener("open", ()=>{
+        console.log("connection is open")
+    })
+
+    socket.addEventListener("message", (event)=>{
+        let newMessage = document.createElement("p")
+        newMessage.textContent = event.data
+        chat.appendChild(newMessage)
+        console.log("received message: ", event.data)
+    })
+
+    socket.addEventListener("close", ()=>{
+        console.log("connection is closed")
+    })
+
+    socket.addEventListener("error", error =>{
+        console.log("Error occured: ", error)
+    })
+
+</script>
+</html>
